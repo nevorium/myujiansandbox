@@ -1,0 +1,43 @@
+{
+  "name": "myujianbot",
+  "version": "2.0.0",
+  "description": "Bot Discord + web app untuk latihan ujian C/C++ dan algoritma: materi bertingkat, modul jebakan pointer, visualisasi sorting, dan bank soal.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "web": "node scripts/serve.js",
+    "seed": "node src/seed.js",
+    "deploy": "node src/deploy-commands.js",
+    "check": "node scripts/check-content.js",
+    "seed:build": "node scripts/build-seed.js"
+  },
+  "keywords": [
+    "cpp",
+    "c-plus-plus",
+    "algorithm",
+    "sorting",
+    "pointer",
+    "quiz",
+    "discord-bot"
+  ],
+  "author": "nevorium",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.103.3",
+    "@upstash/redis": "^1.37.0",
+    "cors": "^2.8.6",
+    "discord.js": "^14.26.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mathjax-full": "^3.2.1",
+    "node-cron": "^4.2.1",
+    "sharp": "^0.34.5",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
