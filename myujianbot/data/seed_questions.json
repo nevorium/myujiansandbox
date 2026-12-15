@@ -1,0 +1,482 @@
+[
+  {
+    "module": "MEMORI",
+    "sub_topic": "Pointer Basic (ptr, *ptr, &ptr)",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "int arr[4] = {10, 20, 30, 40};\nint* p = arr;\np++;\ncout << *p << \" \" << p[-1] << \" \" << *(p + 2);",
+      "question_text": "Apa output yang dihasilkan?",
+      "options": {
+        "A": "20 10 40",
+        "B": "10 20 30",
+        "C": "20 20 40",
+        "D": "11 20 30",
+        "E": "20 10 30"
+      },
+      "correct_answer": "A",
+      "rationalization": "`p = arr` → p menunjuk `arr[0]` (nilai 10).\n`p++` → p bergeser satu elemen (bukan satu byte): sekarang menunjuk `arr[1]`.\n`*p` → 20.\n`p[-1]` ≡ `*(p - 1)` → kembali satu elemen → `arr[0]` = 10. Indeks negatif sah selama masih di dalam array.\n`*(p + 2)` → dari `arr[1]` maju dua → `arr[3]` = 40.\nHasil: `20 10 40`.",
+      "trap": "Yang menjebak: `p++` bukan menambah 1 byte, tapi `sizeof(int)` byte; dan `p[-1]` terlihat ilegal padahal sah."
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Pointer Precedence (*p++, (*p)++, *++p, ++*p)",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "int a[3] = {5, 10, 15};\nint* p = a;\ncout << *p++ << \" \";\ncout << ++*p << \" \";\ncout << *++p << \" \";\ncout << (*p)++ << \" \";\ncout << a[0] << a[1] << a[2];",
+      "question_text": "Apa output lengkapnya?",
+      "options": {
+        "A": "5 11 15 15 51116",
+        "B": "5 10 15 15 51015",
+        "C": "6 11 15 15 61115",
+        "D": "5 11 15 16 51116",
+        "E": "5 10 15 16 51016"
+      },
+      "correct_answer": "A",
+      "rationalization": "`*p++` → postfix: pakai nilai sekarang (`*p` = 5), lalu p maju ke `a[1]`. Output: 5. a = {5,10,15}.\n`++*p` → prefix pada nilai: `a[1]` naik jadi 11, hasil ekspresi 11. Output: 11. a = {5,11,15}.\n`*++p` → p maju dulu ke `a[2]`, lalu dereference → 15. Output: 15.\n`(*p)++` → nilai `a[2]` (15) dipakai dulu, baru dinaikkan jadi 16. Output tetap 15. a = {5,11,16}.\nTerakhir: `a[0] a[1] a[2]` dicetak tanpa spasi → `51116`.\nTotal: `5 11 15 15 51116`.",
+      "trap": "Dua `++` yang terlihat sama menghasilkan efek berbeda: `++*p` mengubah nilai, `*++p` menggeser pointer."
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Array Decay & sizeof",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "void cetak(int arr[]) {\n    cout << sizeof(arr) << \" \" << arr[2];\n}\nint main() {\n    int a[10] = {};\n    a[2] = 7;\n    cout << sizeof(a) << \" \";\n    cetak(a);\n}",
+      "question_text": "Apa output di mesin 64-bit (int = 4 byte, pointer = 8 byte)?",
+      "options": {
+        "A": "40 8 7",
+        "B": "40 40 7",
+        "C": "8 8 7",
+        "D": "40 4 7",
+        "E": "10 8 7"
+      },
+      "correct_answer": "A",
+      "rationalization": "Di `main`, `a` masih bertipe `int[10]`, jadi `sizeof(a)` = 10 × 4 = 40.\nSaat dikirim ke fungsi, array decay menjadi `int*`. Parameter `int arr[]` **identik** dengan `int* arr`.\nDi dalam fungsi, `sizeof(arr)` = ukuran pointer = 8 (bukan 10, bukan 40).\n`arr[2]` masih mengakses elemen yang sama → 7.\nHasil: `40 8 7`.",
+      "trap": "`int arr[]` di parameter terlihat seperti array, tapi compiler membacanya sebagai pointer. Ukuran array harus dikirim terpisah."
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "char* vs int* Printing",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "char s[] = \"UTBK\";\nchar* cp = s;\nint a[2] = {65, 66};\nint* ip = a;\ncout << cp + 1 << \" \";\ncout << *(cp + 1) << \" \";\ncout << ip << \" \";\ncout << *ip;",
+      "question_text": "Apa yang tercetak?",
+      "options": {
+        "A": "TBK T alamat_memori 65",
+        "B": "0x... 84 alamat_memori 65",
+        "C": "UTBK U 65 66",
+        "D": "TBK T 65 66",
+        "E": "B 84 alamat_memori 65"
+      },
+      "correct_answer": "A",
+      "rationalization": "`cp + 1` bertipe `char*`, dan `cout` punya overload yang mencetak C-string sampai `\\0`. Mulai dari karakter kedua → `TBK`.\n`*(cp + 1)` bertipe `char`, jadi dicetak sebagai satu karakter → `T` (bukan 84, karena bukan `unsigned char*`).\n`ip` bertipe `int*`: tidak ada overload string, jadi yang dicetak adalah alamat → `0x...`.\n`*ip` bertipe `int` → 65, dicetak sebagai angka.\nHasil: `TBK T 0x7ffd... 65` (alamat berubah tiap run).",
+      "trap": "Satu tipe pointer dicetak sebagai string, tipe lain sebagai alamat. Ini satu-satunya pengecualian besar di `operator<<`."
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Ekuivalensi arr[i] & i[arr]",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "int a[5] = {2, 4, 6, 8, 10};\ncout << a[3] << *(a + 3) << *(3 + a) << \" \";\ncout << 2[a] << \" \";\nint* e = a + 5;\ncout << (e - a);",
+      "question_text": "Apa output yang dihasilkan?",
+      "options": {
+        "A": "888 6 5",
+        "B": "888 6 4",
+        "C": "888 6 alamat_memori",
+        "D": "333 6 5",
+        "E": "888 8 5"
+      },
+      "correct_answer": "A",
+      "rationalization": "`a[3]`, `*(a + 3)`, dan `*(3 + a)` semuanya `a[3]` = 8. Dicetak tanpa spasi → `888`.\n`2[a]` ≡ `*(2 + a)` = `a[2]` = 6.\n`e = a + 5` adalah past-the-end pointer: sah dibentuk, sah dikurangi pointer lain.\n`e - a` = 5 (selisih dalam jumlah elemen, bukan byte).\nHasil: `888 6 5`.",
+      "trap": "`i[arr]` sah secara bahasa. Dan `a + 5` boleh dipakai sebagai batas, tapi `*(a + 5)` tidak boleh dibaca."
+    }
+  },
+  {
+    "module": "DASAR",
+    "sub_topic": "Integer Division & Casting",
+    "difficulty": 1,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "int a = 7, b = 2;\ncout << a / b << \" \" << a / 2.0;",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "3 3.5",
+        "B": "3.5 3.5",
+        "C": "3 3",
+        "D": "3.5 3"
+      },
+      "correct_answer": "A",
+      "rationalization": "`a / b` bertipe int karena kedua operand int → pembagian integer, hasil 3 (dipotong, bukan dibulatkan).\n`a / 2.0` memaksa konversi `a` ke double → 3.5.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "DASAR",
+    "sub_topic": "Pass-by-Value vs Pass-by-Reference",
+    "difficulty": 1,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "void f(int x)  { x = 5; }\nvoid g(int& x) { x = 5; }\n\nint main() {\n    int a = 1;\n    f(a);\n    g(a);\n    cout << a;\n}",
+      "question_text": "Apa yang tercetak?",
+      "options": {
+        "A": "1",
+        "B": "5",
+        "C": "6",
+        "D": "compile error"
+      },
+      "correct_answer": "B",
+      "rationalization": "`f(a)` menerima salinan → `a` tetap 1.\n`g(a)` menerima referensi (alias objek yang sama) → `a` menjadi 5.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "DASAR",
+    "sub_topic": "Kontrol Alur & Loop",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "for (unsigned int i = 2; i < 5; --i)\n    cout << i << \" \";",
+      "question_text": "Apa yang terjadi?",
+      "options": {
+        "A": "Mencetak 2 1 0 lalu berhenti",
+        "B": "Infinite loop (setelah 0 wrap ke 4294967295)",
+        "C": "Tidak mencetak apa pun",
+        "D": "Compile error"
+      },
+      "correct_answer": "B",
+      "rationalization": "`i` unsigned: saat `i == 0`, `--i` menghasilkan wrap ke `UINT_MAX` (4294967295).\nKondisi `i < 5` tetap benar, jadi loop berjalan terus — bukan berhenti di 0.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "DASAR",
+    "sub_topic": "Scope & Lifetime",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "int f() {\n    static int x = 0;\n    ++x;\n    return x;\n}\n\nint main() {\n    f();\n    f();\n    cout << f();\n}",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "1",
+        "B": "2",
+        "C": "3",
+        "D": "0"
+      },
+      "correct_answer": "C",
+      "rationalization": "`static` lokal diinisialisasi sekali dan hidup sampai program selesai.\nPemanggilan pertama → 1, kedua → 2, ketiga → 3.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Pointer & Function Parameter",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "void maju(int* p) { p += 2; }\n\nint main() {\n    int a[4] = {1, 2, 3, 4};\n    int* p = a;\n    maju(p);\n    cout << *p;\n}",
+      "question_text": "Apa yang tercetak?",
+      "options": {
+        "A": "1",
+        "B": "3",
+        "C": "alamat memori",
+        "D": "4"
+      },
+      "correct_answer": "A",
+      "rationalization": "Pointer dikirim **by value**: `p` di dalam fungsi adalah salinan.\n`p += 2` hanya menggeser salinan; pointer di `main` tetap menunjuk `a[0]`.\nAgar berubah, parameter harus `int*&` atau `int**`.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Ekuivalensi arr[i] & i[arr]",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "int a[3] = {10, 20, 30};\ncout << *a + 1 << \" \" << *(a + 1);",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "11 20",
+        "B": "10 20",
+        "C": "11 11",
+        "D": "10 11"
+      },
+      "correct_answer": "A",
+      "rationalization": "`*a` = `a[0]` = 10, lalu `+ 1` → 11. Precedence `*` lebih tinggi dari `+`.\n`*(a + 1)` = `a[1]` = 20.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Past-the-End Pointer",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "int a[3] = {1, 2, 3};\ncout << a[3];",
+      "question_text": "Apa jaminan output-nya?",
+      "options": {
+        "A": "Selalu 0",
+        "B": "Selalu nilai elemen terakhir (3)",
+        "C": "Tidak ada jaminan — undefined behavior",
+        "D": "Compile error"
+      },
+      "correct_answer": "C",
+      "rationalization": "Indeks sah 0..2. `a[3]` membaca di luar array → UB.\nBisa mencetak 0, angka acak, atau crash — tidak ada jawaban pasti. Di ujian, pilih \"undefined behavior\".",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Array Decay & sizeof",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "char s[] = \"C++\";\ncout << sizeof(s) << \" \" << strlen(s);",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "3 3",
+        "B": "4 3",
+        "C": "4 4",
+        "D": "8 3"
+      },
+      "correct_answer": "B",
+      "rationalization": "`sizeof(s)` menghitung seluruh array termasuk `\\0` → 4 byte.\n`strlen` menghitung karakter sebelum `\\0` → 3.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Pointer Basic (ptr, *ptr, &ptr)",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "int a[5] = {1, 2, 3, 4, 5};\nint* p = a + 4;\ncout << *p << \" \" << p - a;",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "5 4",
+        "B": "5 16",
+        "C": "4 4",
+        "D": "1 0"
+      },
+      "correct_answer": "A",
+      "rationalization": "`a + 4` menunjuk elemen indeks 4 → nilainya 5.\n`p - a` menghasilkan selisih **elemen** (bukan byte) → 4.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MEMORI",
+    "sub_topic": "Dynamic Memory (new/delete)",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "int* p = new int[5];\ndelete p;",
+      "question_text": "Apa masalah kode ini?",
+      "options": {
+        "A": "Tidak ada masalah",
+        "B": "Harus `delete[] p;` — mismatch = undefined behavior",
+        "C": "`new int[5]` mengembalikan nullptr",
+        "D": "Seharusnya `free(p)`"
+      },
+      "correct_answer": "B",
+      "rationalization": "Alokasi `new[]` wajib dibebaskan dengan `delete[]`.\nMencampur `new[]` dengan `delete` adalah UB (bisa merusak heap).",
+      "trap": ""
+    }
+  },
+  {
+    "module": "ALGO",
+    "sub_topic": "Bubble Sort",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "void bubble(int a[], int n) {\n    for (int i = 0; i < n - 1; ++i) {\n        bool swapped = false;\n        for (int j = 0; j < n - 1 - i; ++j)\n            if (a[j] > a[j + 1]) { swap(a[j], a[j + 1]); swapped = true; }\n        if (!swapped) break;\n    }\n}\n// dipanggil dengan array 5 elemen yang SUDAH terurut",
+      "question_text": "Berapa perbandingan yang dilakukan?",
+      "options": {
+        "A": "4",
+        "B": "10",
+        "C": "20",
+        "D": "0"
+      },
+      "correct_answer": "A",
+      "rationalization": "Pass pertama membandingkan 4 pasangan, tidak ada swap.\n`swapped` tetap false → `break`. Total 4 perbandingan → best case O(n).",
+      "trap": ""
+    }
+  },
+  {
+    "module": "ALGO",
+    "sub_topic": "Merge Sort",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "void mergeSort(vector<int>& a, int l, int r);",
+      "question_text": "Kompleksitas waktu dan ruang tambahan merge sort adalah…",
+      "options": {
+        "A": "Waktu O(n log n), ruang O(n)",
+        "B": "Waktu O(n log n), ruang O(1)",
+        "C": "Waktu O(n²), ruang O(n)",
+        "D": "Waktu O(n), ruang O(log n)"
+      },
+      "correct_answer": "A",
+      "rationalization": "Ada log n level rekursi, tiap level total kerja O(n) untuk merge → O(n log n).\nButuh array bantu sebesar n saat merge → O(n). Karena itu merge sort bukan in-place.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "ALGO",
+    "sub_topic": "Quick Sort",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "int partitionLomuto(vector<int>& a, int lo, int hi) {\n    int pivot = a[hi];\n    int i = lo - 1;\n    for (int j = lo; j < hi; ++j)\n        if (a[j] <= pivot) swap(a[++i], a[j]);\n    swap(a[i + 1], a[hi]);\n    return i + 1;\n}\n// quickSort dipanggil pada array yang sudah terurut menaik",
+      "question_text": "Apa yang terjadi pada array yang sudah terurut?",
+      "options": {
+        "A": "Tetap O(n log n) karena partisi seimbang",
+        "B": "Menjadi O(n²) karena partisi selalu 0 vs n-1",
+        "C": "Menjadi O(n) karena tidak ada swap",
+        "D": "Tidak bisa mengurutkan array terurut"
+      },
+      "correct_answer": "B",
+      "rationalization": "Pivot = elemen terakhir = nilai terbesar. Semua elemen lain lebih kecil, jadi partisi menghasilkan 0 elemen di kiri dan n-1 di kanan.\nRekursi sedalam n dengan kerja O(n) per level → O(n²). Solusi: pivot acak atau median-of-three.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "ALGO",
+    "sub_topic": "Stability & In-Place",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "// sort array of struct {string nama; int nilai;}\n// dua siswa punya nilai sama, urutan input harus dipertahankan",
+      "question_text": "Algoritma mana yang menjamin urutan tersebut?",
+      "options": {
+        "A": "Quick sort",
+        "B": "Selection sort",
+        "C": "Merge sort",
+        "D": "Heap sort"
+      },
+      "correct_answer": "C",
+      "rationalization": "Merge sort stabil karena saat merge, elemen kiri dipilih ketika nilainya sama (`<=`).\nQuick, selection, dan heap sort tidak stabil — urutan elemen berkunci sama bisa berubah.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "ALGO",
+    "sub_topic": "Kompleksitas Big-O",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "for (int i = 1; i < n; i *= 3)\n    cout << i << \" \";",
+      "question_text": "Kompleksitas loop ini adalah…",
+      "options": {
+        "A": "O(n)",
+        "B": "O(log n)",
+        "C": "O(n log n)",
+        "D": "O(n²)"
+      },
+      "correct_answer": "B",
+      "rationalization": "`i` berkembang 1, 3, 9, 27, … (3^k). Loop berhenti saat 3^k ≥ n → k ≈ log₃ n.\nBasis logaritma tidak ditulis dalam Big-O: O(log n).",
+      "trap": ""
+    }
+  },
+  {
+    "module": "STL",
+    "sub_topic": "map / set / unordered_map",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "map<string, int> m;\nif (m[\"apel\"] == 0) { /* ... */ }\ncout << m.size();",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "0",
+        "B": "1",
+        "C": "compile error",
+        "D": "tidak bisa ditentukan"
+      },
+      "correct_answer": "B",
+      "rationalization": "`m[\"apel\"]` pada map **menyisipkan** pasangan baru dengan nilai default 0 bila belum ada.\nSetelah ekspresi itu, map punya 1 elemen → `size()` = 1.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "STL",
+    "sub_topic": "vector & Capacity",
+    "difficulty": 3,
+    "cognitive_level": "C4_Analisis",
+    "content": {
+      "code": "vector<int> v;\nv.reserve(10);\nfor (int i = 0; i < 5; ++i) v.push_back(i);\ncout << v.size() << \" \" << v.capacity();",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "5 8",
+        "B": "5 10",
+        "C": "10 10",
+        "D": "5 5"
+      },
+      "correct_answer": "B",
+      "rationalization": "`size()` = jumlah elemen sebenarnya = 5.\n`reserve(10)` menaikkan capacity ke 10 dan belum ada reallokasi karena 5 ≤ 10.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "STL",
+    "sub_topic": "std::algorithm",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "vector<int> v = {1, 2, 3, 4, 5};\nremove_if(v.begin(), v.end(), [](int x) { return x % 2 == 0; });\ncout << v.size();",
+      "question_text": "Apa output-nya?",
+      "options": {
+        "A": "3",
+        "B": "5",
+        "C": "2",
+        "D": "0"
+      },
+      "correct_answer": "B",
+      "rationalization": "`remove_if` hanya memindahkan elemen yang tidak memenuhi ke depan dan mengembalikan iterator baru.\nIa **tidak** mengubah ukuran container. Tanpa `erase`, `v.size()` tetap 5.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MODERN",
+    "sub_topic": "unique_ptr & shared_ptr",
+    "difficulty": 2,
+    "cognitive_level": "C3_Aplikasi",
+    "content": {
+      "code": "auto a = make_unique<int>(5);\nauto b = a;",
+      "question_text": "Apa yang terjadi?",
+      "options": {
+        "A": "Kedua pointer menunjuk objek yang sama",
+        "B": "Compile error — unique_ptr tidak bisa dicopy",
+        "C": "Terjadi memory leak",
+        "D": "`b` bernilai nullptr"
+      },
+      "correct_answer": "B",
+      "rationalization": "`unique_ptr` bersifat move-only; copy constructor dihapus (`= delete`).\nKepemilikan harus dipindah eksplisit: `auto b = std::move(a);`.",
+      "trap": ""
+    }
+  },
+  {
+    "module": "MODERN",
+    "sub_topic": "unique_ptr & shared_ptr",
+    "difficulty": 4,
+    "cognitive_level": "C5_Evaluasi",
+    "content": {
+      "code": "struct Node {\n    shared_ptr<Node> next;\n};\nauto a = make_shared<Node>();\nauto b = make_shared<Node>();\na->next = b;\nb->next = a;\n// a dan b keluar scope",
+      "question_text": "Apa yang terjadi pada memori?",
+      "options": {
+        "A": "Dibebaskan normal",
+        "B": "Bocor karena reference count tidak pernah 0",
+        "C": "Compile error",
+        "D": "Double free"
+      },
+      "correct_answer": "B",
+      "rationalization": "`a->next` memegang `b`, `b->next` memegang `a`: siklus reference count.\nSaat variabel keluar scope, tiap objek masih punya count 1 → tidak pernah dihapus. Putuskan dengan `weak_ptr` pada salah satu arah.",
+      "trap": ""
+    }
+  }
+]
